@@ -114,10 +114,11 @@ class OrderController extends Controller
 
         \Stripe\Stripe::setApiKey(config('services.stripe.secret'));
 
-        $token = $_POST['stripeToken'];
+        $token = $request->input('stripeToken');
 
         $charge = \Stripe\Charge::create([
-            'amount' => $totalAmount*100,
+            // charge the discounted total; Stripe needs whole cents
+            'amount' => (int) round($tt * 100),
             'currency' => 'usd',
             'description' => 'EasyFood  Delivery',
             'source' => $token,
