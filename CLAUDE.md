@@ -18,13 +18,13 @@ php artisan test   # există doar testele Breeze (tests/Feature/Auth, ProfileTes
 ```
 
 ## Arhitectură
-`Controller` → `Service` (opțional prin `Interface`) → `Model` → view Blade
+`Controller` → `Interface` → `Service` → `Model` → view Blade
 
-- Services: `app/Services/*Service.php`; interfețele sunt în `app/Interfaces/I*Service.php`.
-- Bind-urile interfață→clasă sunt în `app/Providers/AppServiceProvider.php`. Momentan doar 6 sunt legate
-  (AdminAuth, User, Profile, Menu, Product, Gallery). Restul controllerelor injectează direct clasa concretă
-  (ex.: `CouponController` primește `CouponService`). Când adaugi o interfață nouă, adaug-o și în provider.
-- Validare: Form Requests în `app/Http/Requests/` (ex.: `CouponRequest`). Controllerul trimite `$request->validated()` la service.
+- Services: `app/Services/*Service.php`; fiecare implementează `app/Interfaces/I*Service.php`.
+- Controllerele injectează **doar interfața** (`ICouponService`), niciodată clasa concretă și nu fac query-uri direct pe modele.
+- Bind-urile sunt în `app/Providers/AppServiceProvider.php`, în array-ul `$bindings`. Un service nou are nevoie de interfață și de o linie acolo.
+- Frontend: `CartService` (coș și cupon, în sesiune), `OrderService` (cash și Stripe), `RestaurantService` (detalii și filtre), `WishlistService`, `ReviewService`.
+- Validare: Form Requests în `app/Http/Requests/` (ex.: `CouponRequest`, `CheckoutRequest`, `AdminManageRequest`). Controllerul trimite `$request->validated()` la service. Nu se folosește `$request->validate()` în controller.
 - Upload imagini: trait-ul `app/Traits/HandlesImageUpload.php` (`uploadImage($file, 'upload/x/')`, `deleteImage($path)`),
   care salvează în `public/upload/{admin_images,banner,category,client_images,gallery,menu,product,user_images}`.
 - Tiparul de referință pentru cod refactorizat: `Client/CouponController` + `CouponService` (marcat „refact testat” în rute).
@@ -45,7 +45,7 @@ Guard-uri (`config/auth.php`): `web` → User, `admin` → Admin, `client` → C
 
 ## Modele și relații
 - `Client` (restaurant) hasMany `Product`; `Menu` hasMany `Product`; `Category` hasMany `Product`
-- `Product` belongsTo `Menu`, `City`, `Category`, client. **Atenție:** `Product::client()` și `Menu::client()` pointează greșit spre `User::class`, nu spre `Client`.
+- `Product` și `Menu` belongTo `Client` (prin `client_id`); `Product` belongsTo și `Menu`, `City`, `Category`
 - `Order` belongsTo `User`, hasMany `OrderItem` (relația se numește `OrderItem`); `OrderItem` belongsTo `Product`, `Order`
 - `Review` belongsTo `Client`, `User`; `Wishlist` belongsTo `Client`
 - `Coupon`, `Gallery` au `client_id` și sunt filtrate după `Auth::guard('client')->id()`
@@ -60,8 +60,10 @@ Guard-uri (`config/auth.php`): `web` → User, `admin` → Admin, `client` → C
 
 ## Probleme cunoscute (nu le „repara” fără să fie cerut)
 - Rute duplicate în `web.php` (`add.category` apare de 2 ori, `pending.order` de 2 ori); comentariul „PROBLEMA UPDATE” la `city.update`.
-- `IMenuService` e legat de 2 ori în provider.
 - Multe rute de delete și schimbare de status sunt GET.
+- Migrările nu corespund bazei reale: lipsesc `menus.client_id`, `menus.status` și `permissions.group_name`, pe care codul le folosește.
+- `/changeStatus` (statusul produsului) e o rută publică, în afara middleware-ului `client`.
+- Update și delete pe produse, meniuri, galerie și cupoane nu verifică dacă înregistrarea aparține clientului logat.
 
 ## Unde nu trebuie căutat
 `vendor/`, `node_modules/`, `public/backend/assets/libs/`, `public/frontend/`, `public/upload/`, `storage/`.

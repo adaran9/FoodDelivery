@@ -4,14 +4,14 @@ namespace App\Http\Controllers\Client;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\CouponRequest;
-use App\Services\CouponService;
+use App\Interfaces\ICouponService;
 use Illuminate\Http\RedirectResponse;
 
 class CouponController extends Controller
 {
-    private CouponService $couponService;
+    private ICouponService $couponService;
 
-    public function __construct(CouponService $couponService)
+    public function __construct(ICouponService $couponService)
     {
         $this->couponService = $couponService;
     }

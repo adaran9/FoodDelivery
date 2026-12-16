@@ -3,76 +3,51 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use App\Imports\PermissionImport;
-use App\Models\Admin;
-use App\Services\RoleService;
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Hash;
-use Maatwebsite\Excel\Facades\Excel;
-use Spatie\Permission\Models\Role;
-use Spatie\Permission\Models\Permission;
-use App\Exports\PermissionExport;
+use App\Http\Requests\RolePermissionRequest;
+use App\Http\Requests\RoleRequest;
+use App\Interfaces\IRoleService;
 
 class RoleController extends Controller
 {
-    protected RoleService $roleService;
+    protected IRoleService $roleService;
 
-    public function __construct(RoleService $roleService)
+    public function __construct(IRoleService $roleService)
     {
         $this->roleService = $roleService;
     }
+
     public function AllRoles()
     {
         $roles = $this->roleService->getAllRoles();
         return view('admin.backend.pages.role.all_roles', compact('roles'));
     }
 
-    //End Method
-
     public function AddRoles()
     {
         return view('admin.backend.pages.role.add_roles');
     }
 
-    //End Method
-
-    public function StoreRoles(Request $request)
+    public function StoreRoles(RoleRequest $request)
     {
-        $data = $request->validate([
-            'name' => 'required|string|max:255',
-        ]);
-        $data['guard_name'] = Auth::getDefaultDriver();
-
-        $this->roleService->createRole($data);
+        $this->roleService->createRole($request->safe()->only(['name']));
 
         return redirect()->route('all.roles')->with('success', 'Role Created Successfully');
     }
 
-    public function EditRoles($id)
+    public function EditRoles(int $id)
     {
         $roles = $this->roleService->findRoleById($id);
         return view('admin.backend.pages.role.edit_roles', compact('roles'));
     }
 
-    //End Method
-
-    public function UpdateRoles(Request $request)
+    public function UpdateRoles(RoleRequest $request)
     {
-        $request->validate([
-            'id' => 'required|exists:roles,id',
-            'name' => 'required|string|max:255',
-        ]);
-
-        $this->roleService->updateRole($request->id, $request->only(['name']));
+        $this->roleService->updateRole($request->validated('id'), $request->safe()->only(['name']));
 
         return redirect()->route('all.roles')->with('success', 'Role Updated Successfully');
     }
 
-    //End Method
-
-    public function DeleteRoles($id)
+    public function DeleteRoles(int $id)
     {
         $this->roleService->deleteRole($id);
         return redirect()->route('all.roles')->with('success', 'Role Deleted Successfully');
@@ -86,15 +61,9 @@ class RoleController extends Controller
         return view('admin.backend.pages.rolesetup.add_roles_permission', compact('roles', 'permissions', 'permission_groups'));
     }
 
-    public function RolePermissionStore(Request $request)
+    public function RolePermissionStore(RolePermissionRequest $request)
     {
-        $request->validate([
-            'role_id' => 'required|exists:roles,id',
-            'permission' => 'required|array',
-            'permission.*' => 'exists:permissions,id',
-        ]);
-
-        $this->roleService->syncPermissions($request->role_id, $request->permission);
+        $this->roleService->syncPermissions($request->validated('role_id'), $request->validated('permission'));
 
         return redirect()->route('all.roles.permission')->with('success', 'Role Permissions Updated Successfully');
     }
@@ -105,31 +74,25 @@ class RoleController extends Controller
         return view('admin.backend.pages.rolesetup.all_roles_permission', compact('roles'));
     }
 
-    public function AdminEditRoles($id)
+    public function AdminEditRoles(int $id)
     {
         $role = $this->roleService->findRoleById($id);
         $permissions = $this->roleService->getAllPermissions();
-        $permissionGroups = $this->roleService->getPermissionGroups();
+        $permission_groups = $this->roleService->getPermissionGroups();
 
-        return view('admin.backend.pages.rolesetup.edit_roles_permission', compact('role', 'permissions', 'permissionGroups'));
+        return view('admin.backend.pages.rolesetup.edit_roles_permission', compact('role', 'permissions', 'permission_groups'));
     }
 
-    public function AdminRolesUpdate(Request $request, $id)
+    public function AdminRolesUpdate(RolePermissionRequest $request, int $id)
     {
-        $request->validate([
-            'permission' => 'nullable|array',
-            'permission.*' => 'exists:permissions,id',
-        ]);
-
-        $this->roleService->syncPermissions($id, $request->permission ?? []);
+        $this->roleService->syncPermissions($id, $request->validated('permission') ?? []);
 
         return redirect()->route('all.roles.permission')->with('success', 'Role Permissions Updated Successfully');
     }
 
-    public function AdminDelectRoles($id)
+    public function AdminDeleteRoles(int $id)
     {
         $this->roleService->deleteRole($id);
         return redirect()->route('all.roles.permission')->with('success', 'Role Deleted Successfully');
     }
-
 }

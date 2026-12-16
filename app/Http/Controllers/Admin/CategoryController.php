@@ -5,17 +5,16 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\CategoryRequest;
 use App\Http\Requests\CityRequest;
-use App\Models\City;
-use App\Services\CategoryService;
-use App\Services\CityService;
+use App\Interfaces\ICategoryService;
+use App\Interfaces\ICityService;
 use Illuminate\Support\Facades\Log;
 
 class CategoryController extends Controller
 {
-    private CategoryService $categoryService;
-    private CityService $cityService;
+    private ICategoryService $categoryService;
+    private ICityService $cityService;
 
-    public function __construct(CategoryService $categoryService, CityService $cityService)
+    public function __construct(ICategoryService $categoryService, ICityService $cityService)
     {
         $this->categoryService = $categoryService;
         $this->cityService = $cityService;
@@ -88,7 +87,7 @@ class CategoryController extends Controller
     public function EditCity(int $id)
     {
         try {
-            $city = City::findOrFail($id);
+            $city = $this->cityService->findCityById($id);
             return response()->json($city); // Răspunde cu datele găsite
         } catch (\Exception $e) {
             Log::error("City not found: " . $e->getMessage());
@@ -102,11 +101,7 @@ class CategoryController extends Controller
         Log::info("Received update request for City ID: $id"); // Log pentru debugging
 
         try {
-            $city = City::findOrFail($id);
-            $city->update([
-                'city_name' => $request->city_name,
-                'city_slug' => strtolower(str_replace(' ', '-', $request->city_name)),
-            ]);
+            $this->cityService->updateCity($id, ['city_name' => $request->city_name]);
 
             return redirect()->back()->with('success', 'City updated successfully.');
         } catch (\Exception $e) {

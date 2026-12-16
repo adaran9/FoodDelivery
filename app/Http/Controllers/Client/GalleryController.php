@@ -4,14 +4,14 @@ namespace App\Http\Controllers\Client;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\GalleryRequest;
-use App\Services\GalleryService;
+use App\Interfaces\IGalleryService;
 use Illuminate\Support\Facades\Log;
 
 class GalleryController extends Controller
 {
-    private GalleryService $galleryService;
+    private IGalleryService $galleryService;
 
-    public function __construct(GalleryService $galleryService)
+    public function __construct(IGalleryService $galleryService)
     {
         $this->galleryService = $galleryService;
     }

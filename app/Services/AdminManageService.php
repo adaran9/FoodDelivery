@@ -2,11 +2,12 @@
 
 namespace App\Services;
 
+use App\Interfaces\IAdminManageService;
 use App\Models\Admin;
 use Illuminate\Support\Facades\Hash;
 use Spatie\Permission\Models\Role;
 
-class AdminManageService
+class AdminManageService implements IAdminManageService
 {
     public function getAllAdmins()
     {
@@ -15,19 +16,21 @@ class AdminManageService
 
     public function createAdmin(array $data)
     {
-        $admin = new Admin();
-        $admin->fill($data);
-        $admin->password = Hash::make($data['password']);
-        $admin->save();
+        $admin = Admin::create([
+            'name' => $data['name'],
+            'email' => $data['email'],
+            'phone' => $data['phone'] ?? null,
+            'address' => $data['address'] ?? null,
+            'password' => Hash::make($data['password']),
+            // the `role` column marks the account type; permissions come from the Spatie role below
+            'role' => 'admin',
+            'status' => '1',
+        ]);
 
-        if (!empty($data['role'])) {
-            $role = Role::find($data['role']);
-            if ($role) {
-                $admin->assignRole($role->name);
-            }
-        }
+        $admin->assignRole(Role::findOrFail($data['roles'])->name);
 
-        return $admin;    }
+        return $admin;
+    }
 
     public function findAdminById(int $id)
     {
@@ -38,22 +41,21 @@ class AdminManageService
     {
         $admin = Admin::findOrFail($id);
 
-        $admin->name = $data['name'];
-        $admin->email = $data['email'];
-        $admin->save();
+        $admin->update([
+            'name' => $data['name'],
+            'email' => $data['email'],
+            'phone' => $data['phone'] ?? $admin->phone,
+            'address' => $data['address'] ?? $admin->address,
+        ]);
 
-        $role = Role::find($data['role']); // Obține rolul actualizat
-        if ($role) {
-            $admin->roles()->detach(); // Înlătură rolurile existente
-            $admin->assignRole($role->name); // Asociază noul rol
-        }
+        $admin->syncRoles([Role::findOrFail($data['roles'])->name]);
     }
 
     public function deleteAdmin(int $id)
     {
-        $admin = Admin::findOrFail($id);
-        $admin->delete();
+        Admin::findOrFail($id)->delete();
     }
+
     public function getAllRoles()
     {
         return Role::all();

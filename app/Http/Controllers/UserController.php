@@ -3,7 +3,7 @@
 namespace App\Http\Controllers;
 use App\Http\Requests\PasswordUpdateRequest;
 use App\Http\Requests\ProfileUpdateRequest;
-use App\Services\UserService;
+use App\Interfaces\IUserService;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use App\Models\User;
@@ -11,12 +11,12 @@ use Illuminate\Http\Request;
 
 class UserController extends Controller
 {
-    private UserService $userService;
+    private IUserService $userService;
 
     /**
-     * @param UserService $userService
+     * @param IUserService $userService
      */
-    public function __construct(UserService $userService)
+    public function __construct(IUserService $userService)
     {
         $this->userService = $userService;
     }

@@ -3,9 +3,9 @@
 namespace App\Services;
 
 use App\Interfaces\IAdminProductService;
-use App\Interfaces\IProductService;
 use App\Models\Category;
 use App\Models\City;
+use App\Models\Client;
 use App\Models\Menu;
 use App\Models\Product;
 use App\Traits\HandlesImageUpload;
@@ -17,8 +17,7 @@ class AdminProductService implements IAdminProductService
 
     public function getAllProducts(): object
     {
-        return Product::with(['category', 'city', 'menu'])->latest()->get();
-
+        return Product::with(['category', 'city', 'menu'])->orderByDesc('id')->get();
     }
 
     public function createProduct(array $data): void
@@ -76,5 +75,10 @@ class AdminProductService implements IAdminProductService
     public function getAllCities()
     {
         return City::all();
+    }
+
+    public function getAllClients()
+    {
+        return Client::all();
     }
 }

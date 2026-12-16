@@ -3,14 +3,14 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use App\Services\AdminManageService;
-use Illuminate\Http\Request;
+use App\Http\Requests\AdminManageRequest;
+use App\Interfaces\IAdminManageService;
 
 class AdminManageController extends Controller
 {
-    protected AdminManageService $adminService;
+    protected IAdminManageService $adminService;
 
-    public function __construct(AdminManageService $adminService)
+    public function __construct(IAdminManageService $adminService)
     {
         $this->adminService = $adminService;
     }
@@ -27,21 +27,14 @@ class AdminManageController extends Controller
         return view('admin.backend.pages.admin.add_admin', compact('roles'));
     }
 
-    public function AdminStore(Request $request)
+    public function AdminStore(AdminManageRequest $request)
     {
-        $request->validate([
-            'name' => 'required|string|max:255',
-            'email' => 'required|email|unique:admins,email',
-            'password' => 'required|min:6|confirmed',
-            'role' => 'required|exists:role,id',
-        ]);
-
-        $this->adminService->createAdmin($request->all());
+        $this->adminService->createAdmin($request->validated());
 
         return redirect()->route('all.admin')->with('success', 'Admin Created Successfully');
     }
 
-    public function Editadmin($id)
+    public function Editadmin(int $id)
     {
         $admin = $this->adminService->findAdminById($id);
         $roles = $this->adminService->getAllRoles();
@@ -49,20 +42,14 @@ class AdminManageController extends Controller
         return view('admin.backend.pages.admin.edit_admin', compact('admin', 'roles'));
     }
 
-    public function AdminUpdate(Request $request, $id)
+    public function AdminUpdate(AdminManageRequest $request, int $id)
     {
-        $request->validate([
-            'name' => 'required|string|max:255',
-            'email' => 'required|email|unique:admins,email,' . $id,
-            'role' => 'required|exists:role,id',
-        ]);
-        $data = $request->only(['name', 'email', 'role']);
-        $this->adminService->updateAdmin($id, $request->all());
+        $this->adminService->updateAdmin($id, $request->validated());
 
         return redirect()->route('all.admin')->with('success', 'Admin Updated Successfully');
     }
 
-    public function DeleteAdmin($id)
+    public function DeleteAdmin(int $id)
     {
         $this->adminService->deleteAdmin($id);
         return redirect()->route('all.admin')->with('success', 'Admin Deleted Successfully');

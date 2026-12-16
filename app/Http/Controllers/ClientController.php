@@ -6,15 +6,14 @@ use App\Http\Requests\Client\ClientRegisterRequest;
 use App\Http\Requests\Client\ClientLoginRequest;
 use App\Http\Requests\Client\ClientProfileUpdateRequest;
 use App\Http\Requests\Client\ClientPasswordUpdateRequest;
-use App\Models\City;
-use App\Services\ClientService;
+use App\Interfaces\IClientService;
 use Illuminate\Support\Facades\Auth;
 
 class ClientController extends Controller
 {
-    private ClientService $clientService;
+    private IClientService $clientService;
 
-    public function __construct(ClientService $clientService)
+    public function __construct(IClientService $clientService)
     {
         $this->clientService = $clientService;
     }
@@ -63,7 +62,7 @@ class ClientController extends Controller
     public function clientProfile()
     {
         $profileData = Auth::guard('client')->user(); // Authenticated client
-        $city = City::all(); // Fetch cities
+        $city = $this->clientService->getAllCities();
 
         return view('client.client_profile', compact('profileData', 'city'));
     }

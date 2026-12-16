@@ -17,4 +17,6 @@ interface IAdminProductService
 
     public function getAllCities();
 
+    public function getAllClients();
+
 }

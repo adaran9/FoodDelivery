@@ -4,19 +4,14 @@ namespace App\Http\Controllers\Client;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\ProductRequest;
-use App\Models\Category;
-use App\Models\City;
-use App\Models\Menu;
-use App\Models\Product;
-use App\Services\ProductService;
-use Illuminate\Http\JsonResponse;
+use App\Interfaces\IProductService;
 use Illuminate\Support\Facades\Log;
 
 class ProductController extends Controller
 {
-    private ProductService $productService;
+    private IProductService $productService;
 
-    public function __construct(ProductService $productService)
+    public function __construct(IProductService $productService)
     {
         $this->productService = $productService;
     }
@@ -30,19 +25,19 @@ class ProductController extends Controller
     public function AddProduct()
     {
         $category = $this->productService->getAllCategories();
-        $menu = Menu::all();
-        $city = City::all();
+        $menu = $this->productService->getAllMenus();
+        $city = $this->productService->getAllCities();
 
         return view('client.backend.product.add_product',  compact( 'category', 'menu', 'city'));
     }
 
     public function EditProduct(int $id)
     {
-        $product = Product::with(['category', 'menu', 'city'])->findOrFail($id);
+        $product = $this->productService->findProductById($id);
 
-        $menu = Menu::all();
-        $city = City::all();
-        $category = Category::all();
+        $menu = $this->productService->getAllMenus();
+        $city = $this->productService->getAllCities();
+        $category = $this->productService->getAllCategories();
 
         return view('client.backend.product.edit_product', compact('product', 'category', 'menu', 'city'));
     }

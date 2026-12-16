@@ -3,7 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use App\Services\ManageOrderService;
+use App\Interfaces\IManageOrderService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use App\Models\Product;
@@ -16,9 +16,9 @@ use Barryvdh\DomPDF\Facade\Pdf;
 
 class ManageOrderController extends Controller
 {
-    private ManageOrderService $orderService;
+    private IManageOrderService $orderService;
 
-    public function __construct(ManageOrderService $orderService)
+    public function __construct(IManageOrderService $orderService)
     {
         $this->orderService = $orderService;
     }

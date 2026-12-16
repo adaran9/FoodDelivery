@@ -1,19 +1,20 @@
 <?php
+
 namespace App\Http\Controllers\Admin;
 
-use App\Http\Controllers\Controller;
-use App\Services\PermissionService;
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
-use Maatwebsite\Excel\Facades\Excel;
-use App\Imports\PermissionImport;
 use App\Exports\PermissionExport;
+use App\Http\Controllers\Controller;
+use App\Http\Requests\PermissionImportRequest;
+use App\Http\Requests\PermissionRequest;
+use App\Imports\PermissionImport;
+use App\Interfaces\IPermissionService;
+use Maatwebsite\Excel\Facades\Excel;
 
 class PermissionController extends Controller
 {
-    protected PermissionService $permissionService;
+    protected IPermissionService $permissionService;
 
-    public function __construct(PermissionService $permissionService)
+    public function __construct(IPermissionService $permissionService)
     {
         $this->permissionService = $permissionService;
     }
@@ -29,39 +30,27 @@ class PermissionController extends Controller
         return view('admin.backend.pages.permission.add_permission');
     }
 
-    public function StorePermission(Request $request)
+    public function StorePermission(PermissionRequest $request)
     {
-
-       $data = $request->validate([
-            'name' => 'required|string|max:255',
-            'group_name' => 'required|string|max:255',
-        ]);
-        $data['guard_name'] = Auth::getDefaultDriver();
-        $this->permissionService->createPermission($data);
+        $this->permissionService->createPermission($request->safe()->only(['name', 'group_name']));
 
         return redirect()->route('all.permission')->with('success', 'Permission Created Successfully');
     }
 
-    public function EditPermission($id)
+    public function EditPermission(int $id)
     {
         $permission = $this->permissionService->findPermissionById($id);
         return view('admin.backend.pages.permission.edit_permission', compact('permission'));
     }
 
-    public function UpdatePermission(Request $request)
+    public function UpdatePermission(PermissionRequest $request)
     {
-        $request->validate([
-            'id' => 'required|exists:permissions,id',
-            'name' => 'required|string|max:255',
-            'group_name' => 'required|string|max:255',
-        ]);
-
-        $this->permissionService->updatePermission($request->id, $request->only(['name', 'group_name']));
+        $this->permissionService->updatePermission($request->validated('id'), $request->safe()->only(['name', 'group_name']));
 
         return redirect()->route('all.permission')->with('success', 'Permission Updated Successfully');
     }
 
-    public function DeletePermission($id)
+    public function DeletePermission(int $id)
     {
         $this->permissionService->deletePermission($id);
         return redirect()->route('all.permission')->with('success', 'Permission Deleted Successfully');
@@ -77,12 +66,8 @@ class PermissionController extends Controller
         return Excel::download(new PermissionExport, 'permission.xlsx');
     }
 
-    public function Import(Request $request)
+    public function Import(PermissionImportRequest $request)
     {
-        $request->validate([
-            'import_file' => 'required|file|mimes:xlsx,csv',
-        ]);
-
         Excel::import(new PermissionImport, $request->file('import_file'));
 
         return redirect()->route('all.permission')->with('success', 'Permissions Imported Successfully');

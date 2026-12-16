@@ -1,9 +1,10 @@
 <?php
 namespace App\Services;
 
+use App\Interfaces\IPermissionService;
 use Spatie\Permission\Models\Permission;
 
-class PermissionService
+class PermissionService implements IPermissionService
 {
     public function getAllPermissions()
     {

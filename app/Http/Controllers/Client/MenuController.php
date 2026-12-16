@@ -4,14 +4,14 @@ namespace App\Http\Controllers\Client;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\MenuRequest;
-use App\Services\MenuService;
+use App\Interfaces\IMenuService;
 use Illuminate\Http\JsonResponse;
 
 class MenuController extends Controller
 {
-    private MenuService $menuService;
+    private IMenuService $menuService;
 
-    public function __construct(MenuService $menuService)
+    public function __construct(IMenuService $menuService)
     {
         $this->menuService = $menuService;
     }

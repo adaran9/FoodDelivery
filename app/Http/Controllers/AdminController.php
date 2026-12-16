@@ -2,17 +2,19 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\AdminForgotPasswordRequest;
 use App\Http\Requests\AdminLoginRequest;
+use App\Http\Requests\AdminResetPasswordRequest;
 use App\Http\Requests\AdminPasswordUpdateRequest;
 use App\Http\Requests\AdminProfileUpdateRequest;
-use App\Services\AdminAuthService;
+use App\Interfaces\IAdminAuthService;
 use Illuminate\Http\Request;
 
 class AdminController extends Controller
 {
-    protected AdminAuthService $adminAuthService;
+    protected IAdminAuthService $adminAuthService;
 
-    public function __construct(AdminAuthService $adminAuthService)
+    public function __construct(IAdminAuthService $adminAuthService)
     {
         $this->adminAuthService = $adminAuthService;
     }
@@ -47,9 +49,8 @@ class AdminController extends Controller
         return view('admin.forgot_password');
     }
 
-    public function AdminPasswordSubmit(Request $request)
+    public function AdminPasswordSubmit(AdminForgotPasswordRequest $request)
     {
-        $request->validate(['email' => 'required|email']);
         $this->adminAuthService->sendResetPasswordEmail($request->email);
         return redirect()->route('admin.login')->with('success', 'Reset password link has been sent to your email.');
     }
@@ -63,13 +64,8 @@ class AdminController extends Controller
         return view('admin.reset_password', compact('token', 'email'));
     }
 
-    public function AdminResetPasswordSubmit(Request $request)
+    public function AdminResetPasswordSubmit(AdminResetPasswordRequest $request)
     {
-        $request->validate([
-            'password' => 'required|min:3|confirmed',
-            'password_confirmation' => 'required|same:password',
-        ]);
-
         $this->adminAuthService->resetPassword($request->email, $request->token, $request->password);
 
         return redirect()->route('admin.login')->with('success', 'Password has been reset successfully.');

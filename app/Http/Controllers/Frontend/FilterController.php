@@ -3,39 +3,32 @@
 namespace App\Http\Controllers\Frontend;
 
 use App\Http\Controllers\Controller;
+use App\Interfaces\IRestaurantService;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
-use App\Models\Product;
-use Carbon\Carbon;
 
 class FilterController extends Controller
 {
-    public function ListRestaurant(){
-        $products = Product::all();
-        return view('frontend.list_restaurant',compact('products'));
+    private IRestaurantService $restaurantService;
+
+    public function __construct(IRestaurantService $restaurantService)
+    {
+        $this->restaurantService = $restaurantService;
     }
-    //End Method
 
-    public function FilterProducts(Request $request){
+    public function ListRestaurant()
+    {
+        $products = $this->restaurantService->getAllProducts();
+        return view('frontend.list_restaurant', compact('products'));
+    }
 
-        $categoryId = $request->input('categorys');
-        $menuId = $request->input('menus');
-        $cityId = $request->input('citys');
+    public function FilterProducts(Request $request)
+    {
+        $filterProducts = $this->restaurantService->filterProducts(
+            (array) $request->input('categorys') ?: null,
+            (array) $request->input('menus') ?: null,
+            (array) $request->input('citys') ?: null,
+        );
 
-        $products = Product::query();
-
-        if ($categoryId) {
-            $products->whereIn('category_id',$categoryId);
-        }
-        if ($menuId) {
-            $products->whereIn('menu_id',$menuId);
-        }
-        if ($cityId) {
-            $products->whereIn('city_id',$cityId);
-        }
-
-        $filterProducts = $products->get();
-
-        return view('frontend.product_list',compact('filterProducts'))->render();
+        return view('frontend.product_list', compact('filterProducts'))->render();
     }
 }

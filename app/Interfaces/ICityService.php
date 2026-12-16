@@ -10,4 +10,6 @@ interface ICityService
     public function updateCity(int $id, array $data);
     public function deleteCity(int $id);
     public function findCityById(int $id);
+
+    public function getAllCities();
 }

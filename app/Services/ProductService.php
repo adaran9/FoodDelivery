@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Interfaces\IProductService;
 use App\Models\Category;
+use App\Models\City;
 use App\Models\Menu;
 use App\Models\Product;
 use App\Traits\HandlesImageUpload;
@@ -62,7 +63,7 @@ class ProductService implements IProductService
 
     public function findProductById(int $id)
     {
-        return Product::findOrFail($id);
+        return Product::with(['category', 'menu', 'city'])->findOrFail($id);
     }
     public function getAllCategories()
     {
@@ -71,5 +72,17 @@ class ProductService implements IProductService
     public function getAllMenus()
     {
         return Menu::all();
+    }
+
+    public function getAllCities()
+    {
+        return City::all();
+    }
+
+    public function changeStatus(int $id, $status): void
+    {
+        $product = Product::findOrFail($id);
+        $product->status = $status;
+        $product->save();
     }
 }

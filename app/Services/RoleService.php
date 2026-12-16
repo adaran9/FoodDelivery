@@ -2,10 +2,11 @@
 
 namespace App\Services;
 
+use App\Interfaces\IRoleService;
 use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
 
-class RoleService
+class RoleService implements IRoleService
 {
     public function getAllRoles()
     {
@@ -38,7 +39,8 @@ class RoleService
     public function syncPermissions(int $roleId, array $permissions)
     {
         $role = Role::findOrFail($roleId);
-        $role->syncPermissions($permissions);
+        // form values are id strings; Spatie treats strings as permission names
+        $role->syncPermissions(array_map('intval', $permissions));
     }
     public function getAllPermissions()
     {

@@ -4,7 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\ReportSearchRequest;
-use App\Services\ReportService;
+use App\Interfaces\IReportService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use App\Models\Product;
@@ -19,12 +19,12 @@ class ReportController extends Controller
     /**
      * @var ReportService
      */
-    private ReportService $reportService;
+    private IReportService $reportService;
 
     /**
-     * @param ReportService $reportService
+     * @param IReportService $reportService
      */
-    public function __construct(ReportService $reportService)
+    public function __construct(IReportService $reportService)
     {
         $this->reportService = $reportService;
     }

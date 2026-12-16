@@ -6,7 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\BannerRequest;
 use App\Models\Banner;
 use App\Models\Client;
-use App\Services\BannerService;
+use App\Interfaces\IBannerService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use App\Models\Category;
@@ -21,9 +21,9 @@ use App\Models\Gallery;
 
 class ManageController extends Controller
 {
-    private BannerService $bannerService;
+    private IBannerService $bannerService;
 
-    public function __construct(BannerService $bannerService)
+    public function __construct(IBannerService $bannerService)
     {
         $this->bannerService = $bannerService;
     }

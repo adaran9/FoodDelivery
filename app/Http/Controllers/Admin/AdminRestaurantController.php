@@ -4,13 +4,13 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\ClientStatusRequest;
-use App\Services\AdminRestaurantService;
+use App\Interfaces\IAdminRestaurantService;
 
 class AdminRestaurantController extends Controller
 {
-    private AdminRestaurantService $adminRestaurantService;
+    private IAdminRestaurantService $adminRestaurantService;
 
-    public function __construct(AdminRestaurantService $adminRestaurantService)
+    public function __construct(IAdminRestaurantService $adminRestaurantService)
     {
         $this->adminRestaurantService = $adminRestaurantService;
     }

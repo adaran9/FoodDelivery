@@ -2,11 +2,12 @@
 
 namespace App\Services;
 
+use App\Interfaces\IReportService;
 use App\Models\Order;
 use App\Models\OrderItem;
 use Carbon\Carbon;
 
-class ReportService
+class ReportService implements IReportService
 {
     public function getOrdersByDate(string $date)
     {

@@ -69,6 +69,13 @@
                                         </div>
                                     </div>
 
+                                    <div class="col-xl-6 col-md-6">
+                                        <div class="form-group mb-3">
+                                            <label for="password_confirmation" class="form-label">Confirm Password</label>
+                                            <input class="form-control" type="password" name="password_confirmation" id="password_confirmation">
+                                        </div>
+                                    </div>
+
 
                                     <div class="col-xl-6 col-md-6">
                                         <div class="form-group mb-3">

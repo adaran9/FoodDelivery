@@ -8,4 +8,5 @@ interface IGalleryService
     public function createGallery(array $data): void;
     public function updateGallery(int $id, array $data): void;
     public function deleteGallery(int $id): void;
+    public function findGalleryById(int $id): object;
 }
